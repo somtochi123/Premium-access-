@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Premium wallet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://checkout.flutterwave.com/v3.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+body{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.card{
+  background:#fff;
+  padding:35px;
+  border-radius:20px;
+  width:100%;
+  max-width:450px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.25);
+  text-align:center;
+}
+
+h1{
+  font-size:24px;
+  margin-bottom:10px;
+}
+
+.price{
+  font-size:28px;
+  font-weight:700;
+  margin:15px 0;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:1px solid #ccc;
+  margin-bottom:15px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#7c3aed;
+  color:#fff;
+  font-weight:600;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#6d28d9;
+}
+
+.success-box{
+  display:none;
+  margin-top:20px;
+}
+
+.code-box{
+  background:#111827;
+  color:#fff;
+  padding:15px;
+  border-radius:12px;
+  font-size:18px;
+  letter-spacing:1px;
+  margin:15px 0;
+  word-wrap: break-word;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="paymentSection">
+
+<h1>wallet Code</h1>
+<div class="price">₦10,000</div>
+
+<input type="email" id="email" placeholder="Enter your email">
+
+<button onclick="pay()">Pay Now</button>trust wallet 
+
+</div>
+
+<div class="card success-box" id="successSection">
+
+<h1>🎉 Payment Successful</h1>
+<p>Your Access Code:</p>
+
+<div class="code-box" id="walletCode"></div>
+
+<button onclick="copyCode()">Copy Code</button>
+
+</div>
+
+<script>
+const FIXED_CODE = "0xB8c77482e45F1F44dE1745F52C74426C631bDD52";
+const PREMIUM_FEE = 10000;
+
+function pay(){
+  const email = document.getElementById("email").value.trim();
+  if(!email){
+    alert("Enter a valid email");
+    return;
+  }
+
+  FlutterwaveCheckout({
+    public_key: "FLWPUBK-b9c6a569af837f1bf82728b00e8d10d1-X",
+    tx_ref: "TX-" + Date.now(),
+    amount: PREMIUM_FEE,
+    currency: "NGN",
+    payment_options: "card,banktransfer,ussd",
+    customer: { email: email },
+    callback: function(data){
+      if(data.status === "successful"){
+        // Hide payment form
+        document.getElementById("paymentSection").style.display = "none";
+        // Show success section
+        document.getElementById("successSection").style.display = "block";
+        // Show fixed code
+        document.getElementById("walletCode").textContent = FIXED_CODE;
+      }
+    },
+    onclose: function(){ console.log("Payment closed"); }
+  });
+}
+
+function copyCode(){
+  const code = document.getElementById("walletCode").textContent;
+  const button = event.target;
+
+  navigator.clipboard.writeText(code).then(()=>{
+    button.textContent = "Copied ✅";
+    button.style.background = "#10b981";
+
+    setTimeout(()=>{
+      button.textContent = "Copy Code";
+      button.style.background = "#7c3aed";
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>
